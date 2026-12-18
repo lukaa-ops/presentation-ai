@@ -96,7 +96,7 @@ Before you begin, ensure you have the following installed:
   - OpenAI API key (for cloud text generation)
   - Together AI API key (for image generation)
   - FAL API key (for additional image generation flows)
-  - Tavily API key (for web search)
+  - Tavily API key (for web search), or [uv](https://docs.astral.sh/uv/) for keyless web search with WebRouter (see below)
   - Unsplash access key (for stock images)
 
 ### Installation
@@ -144,6 +144,8 @@ Before you begin, ensure you have the following installed:
    # Optional search and media providers
    UNSPLASH_ACCESS_KEY=""
    TAVILY_API_KEY=""
+   # Optional: "webrouter" for keyless web search instead of Tavily
+   WEB_SEARCH_PROVIDER=""
    ```
 
    > 💡 **Tip**: Copy `.env.example` to `.env` and fill in your actual values. You can also set `OPENROUTER_API_KEY` instead of separate `OPENAI_API_KEY` and `FAL_API_KEY` / `TOGETHER_AI_API_KEY` keys, or use local text models through Ollama or LM Studio without an `OPENAI_API_KEY`. Note that image-slide generation still requires `FAL_API_KEY`; OpenRouter covers the updated text and image actions but not the image-slide pipeline.
@@ -239,6 +241,14 @@ Notes:
 - OpenAI remains available as the default cloud text model.
 - Models will automatically appear in the Model Selector when the LM Studio server or the Ollama daemon is running.
 - Make sure LM Studio has CORS enabled so the browser can connect.
+
+### Keyless Web Search (optional)
+
+Web search uses Tavily by default. To search without a Tavily key, set `WEB_SEARCH_PROVIDER="webrouter"` in `.env` and install [uv](https://docs.astral.sh/uv/) on the machine that runs the server. The app then runs the [WebRouter](https://github.com/Nimbleway/webrouter) CLI (`webrouter>=0.19,<0.20`) through `uvx`. The first search downloads Python and WebRouter, so it takes longer.
+
+- Search queries are sent to WebRouter's keyless search backends, starting with Nimble. If one fails, the next one receives the query. This happens even when the text model runs locally.
+- Search API keys in your environment, including `TAVILY_API_KEY`, are not passed to WebRouter.
+- Hosts that cannot run `uvx` (for example serverless platforms) should keep Tavily.
 
 ## 📁 Project Structure
 

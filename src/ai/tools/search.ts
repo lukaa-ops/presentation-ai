@@ -1,5 +1,6 @@
 import { env } from "@/env";
 import { requireOptionalIntegration } from "@/lib/env/optional-integrations";
+import { webRouterSearch } from "@/ai/tools/webrouter-search";
 import { tavily } from "@tavily/core";
 import { tool } from "@langchain/core/tools";
 import z from "zod";
@@ -7,6 +8,10 @@ import z from "zod";
 export const search_tool = tool(
   async ({ query }) => {
     try {
+      if (env.WEB_SEARCH_PROVIDER === "webrouter") {
+        return JSON.stringify(await webRouterSearch(query, 5));
+      }
+
       const tavilyConfig = requireOptionalIntegration({
         integration: "Tavily",
         envVar: "TAVILY_API_KEY",
